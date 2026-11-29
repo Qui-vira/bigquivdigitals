@@ -68,8 +68,9 @@ export async function POST(req: NextRequest) {
     // TheEditCompanion guard: tx_ref "TEC-..." is another product. Never record it as an
     // AI class seat or send a course invite. Companion payments settle in /api/companion/*.
     // Trading bot guard: QBOT- payments are confirmed by opportunity-agent, never here.
+    // Peaceway guard: PW- payments are verified by /api/payment/peaceway/verify, never here.
     // Unknown prefixes grant nothing.
-    if (route.kind === "companion" || route.kind === "bot" || route.kind === "unknown") {
+    if (route.kind === "companion" || route.kind === "bot" || route.kind === "peaceway" || route.kind === "unknown") {
       return NextResponse.json({ success: false, error: "Payment not verified" }, { status: 400 });
     }
 

@@ -4,6 +4,7 @@ import { sendPurchaseConfirmation } from "@/lib/send-purchase-email";
 import { assertPaidEnough, routeTxRef } from "@/lib/course-prices";
 import { dispatchCompanionFlutterwave } from "@/lib/companion/webhook-dispatch";
 import { confirmClassPayment, getClassDeps } from "@/lib/class-payments";
+import { createNeonPeacewayStore, recordPeacewayTx, type FlwTx } from "@/lib/peaceway-payments";
 
 const COURSE_SLUG = "ai-content-mastery";
 
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
      *   QBOT-              opportunity-agent's bot payments: acknowledged, nothing written
      *   CLS-*, CO2-*, CO3-* a /classes product: lib/class-payments.ts
      *   QV-                the AI Mastery class, the code below, unchanged
+ *   PW-                a Peaceway Pharmacy order: peaceway_payments only, never a course seat
      *   anything else      acknowledged, nothing written
      */
     const route = routeTxRef(data.tx_ref);
@@ -48,6 +50,15 @@ export async function POST(req: NextRequest) {
     // them itself. Never a course seat, never an email from here.
     if (route.kind === "bot") {
       return NextResponse.json({ received: true, recorded: false });
+    }
+
+    // Peaceway guard: PW- payments are pharmacy orders. Recorded in peaceway_payments (only
+    // when successful, NGN and a valid Peaceway tx_ref) and nothing else: no seat, no email.
+    if (route.kind === "peaceway") {
+      if (eventType !== "charge.completed") return NextResponse.json({ received: true, recorded: false });
+      const result = await recordPeacewayTx(createNeonPeacewayStore(), data as FlwTx, "webhook");
+      if (!result.ok) console.error(`[Flutterwave] Peaceway webhook not recorded, tx ${String(data.id ?? "")}: ${result.reason}`);
+      return NextResponse.json({ received: true, recorded: result.ok });
     }
 
     if (route.kind === "class") {

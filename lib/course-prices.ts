@@ -200,10 +200,12 @@ export function newClassTxRef(refPrefix: string): string {
  *             (same Flutterwave account). Acknowledged, never a course seat
  *   CLS-/CO2-/CO3-...  a niche, the combo or coaching: the slug from CLASS_PRODUCTS
  *   QV-       the AI Mastery class (/aimastery and every payment before 25 Nov 2026)
+ *   PW-       a Peaceway Pharmacy order (lib/peaceway-payments.ts), never a course seat
  *   anything else, or not a string: unknown, grants nothing
  */
 export type TxRoute =
   | { kind: "companion" }
+  | { kind: "peaceway" }
   | { kind: "bot" }
   | { kind: "class"; product: ClassProduct }
   | { kind: "ai-mastery" }
@@ -213,6 +215,7 @@ export function routeTxRef(ref: unknown): TxRoute {
   if (typeof ref !== "string") return { kind: "unknown" };
   if (ref.startsWith("TEC-")) return { kind: "companion" };
   if (ref.startsWith("QBOT-")) return { kind: "bot" };
+  if (ref.startsWith("PW-")) return { kind: "peaceway" };
   const product = CLASS_PRODUCTS.find((p) => ref.startsWith(p.refPrefix));
   if (product) return { kind: "class", product };
   if (ref.startsWith("QV-")) return { kind: "ai-mastery" };
