@@ -26,8 +26,13 @@
  *  - NO PIECE MAY OPEN ON HIS FACE. The HP Printer clip starts at 5.0 s of the
  *    final, after his selfie intro and its "POV: your UGC..." caption.
  *  - Not motion design (his ruling): Opus Motion Tutorial, Bullet Time Bybit,
- *    Show Dont Prompt, Claude Motion Reel, UGC Day 15 PayPal robot (also opens
- *    on his face), the Peaceway website section animations.
+ *    Show Dont Prompt, Claude Motion Reel, the Peaceway website section animations.
+ *  - Paper Robot (owner, 4 Dec: "Add the paper robot"): a cut of the UGC Day 15
+ *    PayPal robot final with no face and no talking. Source frames at 24 fps:
+ *    robot 2434-2519 (crop 2150x1209 at x 1613, y 0: robot over the blinds, his
+ *    face left of the crop), then the graphics 207-313, 1364-1410, 1592-1645,
+ *    2080-2166, 2264-2309, 2596-2667. Sound: the Day 15 mix spec re-run without
+ *    his dialogue (robot lines, SFX, music), cut on the same frames.
  *  - Out because they open on his face: the Peaceway Day 2 9:16 reel (use the
  *    16:9 Peaceway Online film instead) and the uncut HP Printer reel.
  *  - Anything else goes up only at the HP Printer standard and after he confirms
@@ -64,6 +69,19 @@ export const MOTION_GROUPS: MotionGroup[] = [
         line: "Product shots, a live map and kinetic type, every effect built in code.",
         runtime: "0:40",
         aspect: "vertical",
+      },
+    ],
+  },
+  {
+    name: "Robot and motion graphics",
+    items: [
+      {
+        file: "paper-robot",
+        title: "Paper Robot",
+        client: "PayPal AI Hackathon piece. Unofficial, PayPal did not commission it.",
+        line: "A 3D robot built in code, then the prize counter, app screens and deadline animated.",
+        runtime: "0:21",
+        aspect: "wide",
       },
     ],
   },
