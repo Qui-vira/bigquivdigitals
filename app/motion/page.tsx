@@ -15,7 +15,7 @@ import "@/components/v3/pages/motion.css";
  */
 
 const DESCRIPTION =
-  "Motion design by Big Quiv: animated type, logo and product animation, and motion graphics over real footage. Tap any video to play it with sound.";
+  "Motion design by Big Quiv: product animation and animated brand explainers. Tap any video to play it with sound.";
 
 export const metadata: Metadata = {
   title: "Motion Design | BigQuiv Digitals",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     title: "Motion Design | BigQuiv Digitals",
     description: DESCRIPTION,
     url: "/motion",
-    images: [{ url: "/proof/motion/claude-motion-reel.jpg", alt: "Claude motion reel by Big Quiv" }],
+    images: [{ url: "/proof/motion/hp-printer.jpg", alt: "HP LaserJet product film by Big Quiv" }],
   },
 };
 
@@ -45,8 +45,7 @@ export default function MotionPage() {
               Motion <span className="mark">design</span>
             </h1>
             <p className="v3-motion-hero__line">
-              Animated type, logo and product animation, and motion graphics over real footage. I design and animate every
-              piece myself.
+              Product animation and animated brand explainers. I design and animate every piece myself.
             </p>
             <div className="v3-motion-hero__actions">
               <a href={`mailto:${EMAIL}`} className="v3-btn v3-btn--lg">

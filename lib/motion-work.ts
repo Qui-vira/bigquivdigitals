@@ -21,6 +21,20 @@
  * Adding one: encode the same way, `vercel blob put <file> --pathname proof/motion/<file>.mp4`,
  * a poster frame at 540 px wide, then one entry below.
  *
+ * ⚠ OWNER RULES, 4 Dec 2026 (two corrections, relayed by the Ophir Agency session):
+ *  - Motion design only: no UGC labels, no AI video films, no automation.
+ *  - NO PIECE MAY OPEN ON HIS FACE. The HP Printer clip starts at 5.0 s of the
+ *    final, after his selfie intro and its "POV: your UGC..." caption.
+ *  - Not motion design (his ruling): Opus Motion Tutorial, Bullet Time Bybit,
+ *    Show Dont Prompt, Claude Motion Reel, UGC Day 15 PayPal robot (also opens
+ *    on his face), the Peaceway website section animations.
+ *  - Out because they open on his face: the Peaceway Day 2 9:16 reel (use the
+ *    16:9 Peaceway Online film instead) and the uncut HP Printer reel.
+ *  - Anything else goes up only at the HP Printer standard and after he confirms
+ *    it. Encoded and waiting in Blob, NOT shown: highlander, elyon, day12-offer,
+ *    first-ai-paid, deslop, peaceway-logo (all but peaceway-logo open on his face
+ *    or are his talking head).
+ *
  * ⚠ Claims: spec work for a brand that did not hire him says "Unofficial" in
  * `client`, as /portfolio does. Elyon DEX is a paid partnership: never state the
  * amount here. Peaceway is his father's pharmacy.
@@ -41,35 +55,6 @@ export type MotionGroup = { name: string; items: MotionPiece[] };
 
 export const MOTION_GROUPS: MotionGroup[] = [
   {
-    name: "Motion graphics and logo animation",
-    items: [
-      {
-        file: "claude-motion-reel",
-        title: "Claude motion reel",
-        client: "My own reel, built with Claude",
-        line: "Squash and stretch, shape rhythm, animated charts and easing curves. Every keyframe and the music written in code.",
-        runtime: "0:15",
-        aspect: "wide",
-      },
-      {
-        file: "peaceway-logo",
-        title: "Peaceway logo animation",
-        client: "Peaceway Pharmacy, my father's pharmacy",
-        line: "The mark builds piece by piece, then the wordmark writes itself on.",
-        runtime: "0:07",
-        aspect: "wide",
-      },
-      {
-        file: "peaceway-online",
-        title: "Peaceway Online explainer",
-        client: "Peaceway Online, the pharmacy site I built",
-        line: "Animated product screens, an isometric pharmacy and the delivery steps, scene by scene.",
-        runtime: "0:50",
-        aspect: "wide",
-      },
-    ],
-  },
-  {
     name: "Product animation",
     items: [
       {
@@ -77,53 +62,21 @@ export const MOTION_GROUPS: MotionGroup[] = [
         title: "HP LaserJet product film",
         client: "HP. Unofficial spec ad, not commissioned.",
         line: "Product shots, a live map and kinetic type, every effect built in code.",
-        runtime: "0:45",
-        aspect: "vertical",
-      },
-      {
-        file: "highlander",
-        title: "Toyota Highlander listing",
-        client: "My own car, listed for sale",
-        line: "The car cut out of the footage, each angle named, the specs landing on animated cards.",
-        runtime: "0:25",
+        runtime: "0:40",
         aspect: "vertical",
       },
     ],
   },
   {
-    name: "Motion graphics on real footage",
+    name: "Animated brand explainer",
     items: [
       {
-        file: "elyon",
-        title: "Elyon DEX reel",
-        client: "Elyon DEX, paid partnership",
-        line: "Animated type, a comment box and checklist cards over my take.",
-        runtime: "1:25",
-        aspect: "vertical",
-      },
-      {
-        file: "day12-offer",
-        title: "UGC Day 12: my offer",
-        client: "My own reel",
-        line: "Kinetic captions, checklist cards, a before-and-after slider and easing curves over my take.",
-        runtime: "0:52",
-        aspect: "vertical",
-      },
-      {
-        file: "first-ai-paid",
-        title: "The first time AI paid me",
-        client: "My own reel",
-        line: "Paper-cut cards, stickers, a tweet card and numbers that land on the beat.",
-        runtime: "2:35",
-        aspect: "vertical",
-      },
-      {
-        file: "deslop",
-        title: "Editing with Claude, step by step",
-        client: "My own reel",
-        line: "Kinetic type that bends around me, with screen cards for every step.",
-        runtime: "2:19",
-        aspect: "vertical",
+        file: "peaceway-online",
+        title: "Peaceway Online explainer",
+        client: "Peaceway Online, the pharmacy site I built",
+        line: "Animated product screens, an isometric pharmacy and the delivery steps, scene by scene.",
+        runtime: "0:50",
+        aspect: "wide",
       },
     ],
   },
