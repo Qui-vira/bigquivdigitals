@@ -57,6 +57,8 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
   { path: "/newsletter", priority: 0.8, changeFrequency: "weekly" },
   // /ugc: LISTED, but kept out of the nav. Linked from bios and pitches (owner, 2026-10-04).
   { path: "/ugc", priority: 0.7, changeFrequency: "monthly" },
+  // /motion: motion design only, linked from the nav and from motion design pitches (4 Dec 2026).
+  { path: "/motion", priority: 0.7, changeFrequency: "monthly" },
   // /theeditcompanion: LISTED and indexable (owner, 15 Oct 2026). The thanks page is private
   // and not listed. Legal pages are drafts, listed at low priority.
   { path: "/theeditcompanion", priority: 0.9, changeFrequency: "weekly" },
