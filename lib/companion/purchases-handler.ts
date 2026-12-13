@@ -132,7 +132,7 @@ export function classSeatRow(r: { slug: string; amount: number; currency: string
     const next =
       p.kind === "coaching"
         ? "We contact you within 24 hours of payment to book your sessions."
-        : `Your seat in the cohort starting ${CLASS_COHORT.startsLabel} is confirmed. You will be added to the class group before it starts.`;
+        : `Your seat in the cohort starting ${CLASS_COHORT.startsLabel} is confirmed. Before it starts, you will get the link to the class Telegram group, where the lessons, tasks and live calls run.`;
     return { ...base, productName: p.name, kind: p.kind, next };
   }
   if (r.slug === AI_MASTERY_SLUG) return { ...base, productName: "AI Mastery", kind: "ai-mastery", next: null };

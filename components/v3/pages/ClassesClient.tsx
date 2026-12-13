@@ -221,7 +221,7 @@ export function ClassesClient({
             </li>
             <li>
               <span className="v3-cls-steps__n">02</span>
-              <p>Before the class starts on {cohortLabel}, you are added to the class group.</p>
+              <p>Before the class starts on {cohortLabel}, you get the link to the class Telegram group.</p>
             </li>
             <li>
               <span className="v3-cls-steps__n">03</span>

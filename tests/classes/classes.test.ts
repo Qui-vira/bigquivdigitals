@@ -134,7 +134,7 @@ test("the page price: early with seats left, standard when full or when the coun
 test("buyer emails: cohort line for a class, 24 hours for coaching, no em dashes", () => {
   const niche = renderClassConfirmation({ product: classProduct("ai-trading")!, name: "Ada Obi", amount: 35000, currency: "NGN", txRef: "CLS-TRADE-1" });
   assert.ok(niche.text.includes("Your seat in the cohort starting Monday 4 January 2027 is confirmed"));
-  assert.ok(niche.text.includes("added to the class group before it starts"));
+  assert.ok(niche.text.includes("link to the class Telegram group"));
   assert.ok(niche.text.includes("₦35,000") && niche.text.includes("AI for Trading") && niche.text.includes("Hey Ada,"));
   const coach = renderClassConfirmation({ product: classProduct("coaching-coding-2w")!, name: "", amount: 275000, currency: "NGN", txRef: "CO2-CODE-1" });
   assert.ok(coach.text.includes("We will contact you within 24 hours to book your sessions."));

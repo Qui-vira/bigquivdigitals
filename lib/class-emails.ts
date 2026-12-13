@@ -20,7 +20,7 @@ function firstName(name: string): string {
 
 /**
  * The buyer's confirmation.
- *   niche or combo: the seat in the cohort is confirmed; added to the class group before it starts
+ *   niche or combo: the seat in the cohort is confirmed; added to the class Telegram group before it starts
  *   coaching:       we contact you within 24 hours to book your sessions
  */
 export function renderClassConfirmation(i: {
@@ -38,7 +38,7 @@ export function renderClassConfirmation(i: {
   const subject = coaching ? `Payment confirmed: ${product.name}` : `You're in: ${product.name}, cohort starting ${CLASS_COHORT.startsLabel}`;
   const next = coaching
     ? "We will contact you within 24 hours to book your sessions."
-    : `Your seat in the cohort starting ${CLASS_COHORT.startsLabel} is confirmed. You will be added to the class group before it starts.`;
+    : `Your seat in the cohort starting ${CLASS_COHORT.startsLabel} is confirmed. Before it starts, you will get the link to the class Telegram group, where the lessons, tasks and live calls run.`;
   const purchasesUrl = `${SITE_URL}/my-purchases`;
 
   const text = [
@@ -97,7 +97,7 @@ export function renderOwnerSale(i: {
     `Buyer: ${i.email}`,
     `Reference: ${i.txRef}`,
     i.seatNumber !== null ? `Seat ${i.seatNumber} in the cohort starting ${CLASS_COHORT.startsLabel}` : null,
-    i.product.kind === "coaching" ? "Action: contact the buyer within 24 hours to book the sessions." : "Action: add the buyer to the class group before the cohort starts.",
+    i.product.kind === "coaching" ? "Action: contact the buyer within 24 hours to book the sessions." : "Action: send the buyer the class Telegram group link before the cohort starts.",
     i.emailSent ? "Confirmation email: sent." : "Confirmation email: NOT sent. Email the buyer yourself.",
   ].filter(Boolean);
   return { subject: `New sale: ${i.product.name}`, text: lines.join("\n") };

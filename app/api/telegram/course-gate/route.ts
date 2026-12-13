@@ -71,6 +71,9 @@ async function handleDirectMessage(message: Record<string, unknown>) {
       .select("id, first_name")
       .eq("telegram_user_id", String(userId))
       .eq("status", "confirmed")
+      // One buyer can hold several products (7 classes, combo, coaching): take the newest row.
+      .order("created_at", { ascending: false })
+      .limit(1)
       .maybeSingle();
 
     if (data) {
@@ -108,6 +111,9 @@ async function handleDirectMessage(message: Record<string, unknown>) {
     .select("id, first_name, telegram_username, telegram_user_id")
     .eq("email", email)
     .eq("status", "confirmed")
+    // One buyer can hold several products (7 classes, combo, coaching): take the newest row.
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   if (!data) {
@@ -139,7 +145,7 @@ async function handleDirectMessage(message: Record<string, unknown>) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   await (supabase.from("course_purchases") as any)
     .update(updateData)
-    .eq("id", data.id);
+    .eq("email", email);
 
   // Unban in case they were previously kicked by the gate
   await unbanUser(userId);
