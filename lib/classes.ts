@@ -5,10 +5,10 @@
  * SOURCE: ContentBrain/30-DAY-CONTENT-SYSTEM/COURSE-OUTLINES.md (draft v2,
  * 25 Nov 2026). Names and prices approved by the owner on 25 Nov 2026.
  *
- * ⚠ CLAIM DISCIPLINE. Left OFF the page on purpose, because the outline file
- * still lists them as open for the owner: the 2-week length, the number of live
- * calls, lifetime or 6-month access, and the order and pacing inside the combo.
- * Add them here only once he has ruled on them.
+ * ⚠ CLAIM DISCIPLINE. Ruled by the owner on 9 Dec 2026 and shown on the page
+ * from 13 Dec (his "build now"): 2 weeks per class, live calls, lifetime access
+ * ("If they buy the course, it's theirs now"). Still left OFF on purpose: the
+ * order and pacing inside the combo.
  *
  * Tool costs are the outline's "cheapest route": prices read from the vendors'
  * own pages on 25 Nov 2026 at about ₦1,400 to $1, so they are written as

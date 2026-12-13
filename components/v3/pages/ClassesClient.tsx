@@ -78,7 +78,8 @@ export function ClassesClient({
           </h1>
           <p className="v3-lede">
             Every class starts on {cohortLabel}. The first 10 seats in each class cost less, and the price goes up once
-            they are taken. Lesson 1 of every class is prompting, written for that class.
+            they are taken. Lesson 1 of every class is prompting, written for that class. Each class runs for 2 weeks
+            with live calls, and access is for life: once you buy a class, it is yours.
           </p>
           <nav className="v3-cls-jump" aria-label="Classes on this page">
             {cards.map((c) => (
