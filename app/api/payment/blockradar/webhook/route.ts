@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { getNeonAdmin } from "@/lib/neon";
 import { sendPurchaseConfirmation } from "@/lib/send-purchase-email";
+import { alertPaidNotRecorded, type PaidCharge } from "@/lib/payment-alerts";
 
 // Blockradar pings this with GET to validate the URL
 export async function GET() {
@@ -9,6 +10,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // Set once a confirmed payment with a buyer is in hand. See the Flutterwave webhook.
+  let charge: PaidCharge | null = null;
   try {
     const body = await req.text();
     const signature = req.headers.get("x-blockradar-signature") || "";
@@ -48,12 +51,13 @@ export async function POST(req: NextRequest) {
         timestamp: new Date().toISOString(),
       });
 
+      if (email) charge = { txRef: txHash, transactionId: txHash, amount, currency: token, email };
       const supabase = getNeonAdmin();
 
       if (email) {
         // Record purchase
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await (supabase.from("course_purchases") as any).upsert(
+        const saved = await (supabase.from("course_purchases") as any).upsert(
           {
             email,
             course_slug: "ai-content-mastery",
@@ -65,6 +69,8 @@ export async function POST(req: NextRequest) {
           },
           { onConflict: "email,course_slug" }
         );
+        // pg-client returns its error instead of throwing.
+        if (saved.error) throw new Error(saved.error.message);
 
         // Add buyer to email list
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -89,6 +95,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (err) {
     console.error("[Blockradar] Webhook error:", err);
+    if (charge) await alertPaidNotRecorded(charge, err);
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }
 }

@@ -4,10 +4,14 @@ import { getNeonAdmin } from "@/lib/neon";
 import { sendPurchaseConfirmation } from "@/lib/send-purchase-email";
 import { assertPaidEnough, routeTxRef } from "@/lib/course-prices";
 import { confirmClassPayment, getClassDeps } from "@/lib/class-payments";
+import { alertPaidNotRecorded, paidCharge, type PaidCharge } from "@/lib/payment-alerts";
+import { refreshStored, TAGS } from "@/lib/db-cache";
 
 const COURSE_SLUG = "ai-content-mastery";
 
 export async function POST(req: NextRequest) {
+  // Set once Flutterwave has confirmed the money moved. See the webhook route.
+  let charge: PaidCharge | null = null;
   try {
     const ip = getClientIp(req.headers);
     const rl = rateLimit(`flw-verify:${ip}`, 10, 60_000);
@@ -74,6 +78,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Payment not verified" }, { status: 400 });
     }
 
+    if (data.status === "success" && data.data?.status === "successful") {
+      charge = paidCharge(data.data);
+    }
+
     if (route.kind === "class") {
       if (data.status !== "success" || data.data?.status !== "successful") {
         return NextResponse.json({ success: false, error: "Payment not verified" }, { status: 400 });
@@ -94,6 +102,7 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+      if (result.created) refreshStored(TAGS.classSeats);
       // Nothing about the buyer, same as below.
       return NextResponse.json({ success: true });
     }
@@ -124,7 +133,7 @@ export async function POST(req: NextRequest) {
 
         // Record purchase
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await (supabase.from("course_purchases") as any).upsert(
+        const saved = await (supabase.from("course_purchases") as any).upsert(
           {
             email,
             first_name: customerName.split(" ")[0] || null,
@@ -137,6 +146,8 @@ export async function POST(req: NextRequest) {
           },
           { onConflict: "email,course_slug" }
         );
+        // pg-client returns its error instead of throwing.
+        if (saved.error) throw new Error(saved.error.message);
 
         // Add to email list
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -167,7 +178,12 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ success: false, error: "Payment not verified" }, { status: 400 });
-  } catch {
+  } catch (err) {
+    if (charge) {
+      console.error(`[Flutterwave] Verify could not save tx ${charge.txRef}`);
+      await alertPaidNotRecorded(charge, err);
+      return NextResponse.json({ success: false, paid: true, error: "Payment received, not saved yet" }, { status: 500 });
+    }
     return NextResponse.json({ success: false, error: "Verification failed" }, { status: 500 });
   }
 }

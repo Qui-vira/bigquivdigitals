@@ -101,6 +101,9 @@ export function FlutterwaveButton({
               const result = await res.json();
               if (result.success) {
                 onSuccess();
+              } else if (result.paid) {
+                // Money moved, the seat did not save. Say so, or they pay twice.
+                setError("Your payment went through, but we could not save it yet. Do not pay again. DM @Quivira_Ophir with this transaction ID: " + data.transaction_id);
               } else {
                 setError("Payment verification failed. DM @Quivira_Ophir with your transaction ID: " + data.transaction_id);
               }

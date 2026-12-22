@@ -140,3 +140,17 @@ these yet", which had stopped being true.
 It is required by the positioning doc and everything needed to build it is in the vault, but
 **it must not go live before launch day** — a live sales page with a price kills the waitlist that
 the 30-day arc is built on.
+
+## 🛑 Neon reads are stored for 6 hours (22 Dec 2026)
+
+Neon's free plan ran out on 29 Nov and 16 Dec 2026: visits kept the database awake. `/classes` seat
+counts, the articles and the Companion product row now go through `lib/db-cache.ts`.
+
+- **After editing `cta_documents` or a price row directly in Neon, run `node scripts/refresh-content.mjs`.**
+  Otherwise the site shows the old version for up to 6 hours, and a redeploy does not clear it.
+  A brand new slug needs no refresh.
+- A public page must never query Neon outside `storedRead`, and a stored read must THROW on failure.
+- An outage is not a missing page: throw, so Next keeps the last good page. Never `notFound()` or an empty list.
+- `pg-client` returns `{ error }` instead of throwing. Any write tied to a payment must check it.
+- A paid charge that cannot be saved alerts the owner: `lib/payment-alerts.ts`. To record it later, POST its
+  `transaction_id` to `/api/payment/flutterwave/verify` once the database answers.

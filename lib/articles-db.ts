@@ -1,3 +1,4 @@
+import { storedRead, TAGS } from "./db-cache";
 import { neon } from "@neondatabase/serverless";
 
 /**
@@ -71,6 +72,31 @@ export type Article = ArticleSummary & {
  */
 export type Source = "mirror" | "none";
 
+const readList = storedRead("articles-list", TAGS.articles, async (): Promise<ArticleSummary[]> => {
+  const rows = await sql!`
+      select slug, title, cta_keyword, video_title, views, created_at
+      from cta_documents
+      order by created_at desc`;
+  return rows as ArticleSummary[];
+});
+
+class NoSuchArticle extends Error {}
+
+/** A miss throws so it is not stored: a new article must appear within a minute. */
+const readOne = storedRead("article", TAGS.articles, async (slug: string): Promise<Article> => {
+  // A gated row's body is withheld in the query itself, so it cannot reach a
+  // page component, its metadata, or the static HTML by accident.
+  const rows = await sql!`
+      select slug, title, cta_keyword, video_title, views, created_at,
+        coalesce(trim(access_code), '') <> '' as gated,
+        case when coalesce(trim(access_code), '') <> '' then '' else content end as content
+      from cta_documents
+      where slug = ${slug}
+      limit 1`;
+  if (!rows[0]) throw new NoSuchArticle(slug);
+  return rows[0] as Article;
+});
+
 export async function listArticles(): Promise<{
   articles: ArticleSummary[];
   source: Source;
@@ -81,11 +107,7 @@ export async function listArticles(): Promise<{
   }
 
   try {
-    const rows = await sql`
-      select slug, title, cta_keyword, video_title, views, created_at
-      from cta_documents
-      order by created_at desc`;
-    return { articles: rows as ArticleSummary[], source: "mirror" };
+    return { articles: await readList(), source: "mirror" };
   } catch (e) {
     // Logged, never swallowed into an empty list. See the note above.
     console.error("[articles] NEON LIST FAILED:", e);
@@ -102,19 +124,11 @@ export async function getArticle(
   }
 
   try {
-    // A gated row's body is withheld in the query itself, so it cannot reach a
-    // page component, its metadata, or the static HTML by accident.
-    const rows = await sql`
-      select slug, title, cta_keyword, video_title, views, created_at,
-        coalesce(trim(access_code), '') <> '' as gated,
-        case when coalesce(trim(access_code), '') <> '' then '' else content end as content
-      from cta_documents
-      where slug = ${slug}
-      limit 1`;
-    // A clean miss is a real answer: the caller 404s. Only a thrown query is a
-    // failure, and that is the one case that must not look like "no such slug".
-    return { article: (rows[0] as Article) ?? null, source: "mirror" };
+    return { article: await readOne(slug), source: "mirror" };
   } catch (e) {
+    // A clean miss is a real answer: the caller 404s. Only a failed query is a
+    // failure, and that is the one case that must not look like "no such slug".
+    if (e instanceof NoSuchArticle) return { article: null, source: "mirror" };
     console.error(`[articles] NEON READ FAILED for "${slug}":`, e);
     return { article: null, source: "none" };
   }

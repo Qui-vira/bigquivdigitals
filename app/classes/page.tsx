@@ -3,6 +3,7 @@ import { ClassesClient, type ClassCard, type CoachingRow } from "@/components/v3
 import { CLASS_COHORT, CLASS_PRODUCTS, COMBO, classPriceNow } from "@/lib/course-prices";
 import { NICHE_CONTENT, COMBO_CONTENT } from "@/lib/classes";
 import { classSql, cohortSeatCounts } from "@/lib/class-payments";
+import { storedRead, TAGS } from "@/lib/db-cache";
 
 /**
  * /classes: the seven AI niches, the combo and one-on-one coaching. LISTED and
@@ -16,8 +17,8 @@ import { classSql, cohortSeatCounts } from "@/lib/class-payments";
  *
  * PRICES. The page shows what the server will accept right now: the early price
  * while fewer than 10 seats are confirmed for that product in the current
- * cohort, then the standard price. The count is read here (revalidated every 60
- * seconds) and again by the payment routes, which are the ones that decide. If
+ * cohort, then the standard price. The count is read here (stored, refreshed after
+ * every sale: lib/db-cache.ts) and again by the payment routes, which are the ones that decide. If
  * the count cannot be read the page charges the STANDARD price and hides the
  * seat count: an overpaying buyer is still confirmed, an early price charged
  * after the seats are gone would not be.
@@ -37,9 +38,12 @@ export const metadata: Metadata = {
   },
 };
 
+// The cohort date is part of the key, so a new cohort never reads the old count.
+const storedSeatCounts = storedRead(`class-seats-${CLASS_COHORT.salesOpenFrom}`, TAGS.classSeats, () => cohortSeatCounts(classSql()));
+
 async function seatCounts(): Promise<Record<string, number> | null> {
   try {
-    return await cohortSeatCounts(classSql());
+    return await storedSeatCounts();
   } catch (err) {
     console.error("[classes] seat count unavailable:", err instanceof Error ? err.name : "unknown");
     return null;

@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Product } from "@/lib/companion/types";
 import { currentTier } from "@/lib/companion/tiers";
 import { formatNairaMinor } from "./format";
+import { storedRead, TAGS } from "@/lib/db-cache";
 import { PAGE_PATH, META, PRODUCT_NAME, PRODUCT_SLUG } from "./content";
 
 /**
@@ -27,6 +28,15 @@ export const FALLBACK_PRODUCT: Product = {
 
 const LOAD_TIMEOUT_MS = 4000;
 
+/** Stored for hours (lib/db-cache.ts). A missing row throws, so it is never stored. */
+const readProduct = storedRead("companion-product", TAGS.companionProduct, async (slug: string): Promise<Product> => {
+  // Dynamic import keeps the database driver out of anything that cannot reach it.
+  const { getCompanionStore } = await import("@/lib/companion/neon-store");
+  const row = await getCompanionStore().getProduct(slug);
+  if (!row) throw new Error("product row not found");
+  return row;
+});
+
 /**
  * Read the product row from the Neon store.
  *
@@ -44,11 +54,7 @@ const LOAD_TIMEOUT_MS = 4000;
 export const loadProduct = cache(async (): Promise<Product> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const read = (async () => {
-      // Dynamic import keeps the database driver out of anything that cannot reach it.
-      const { getCompanionStore } = await import("@/lib/companion/neon-store");
-      return getCompanionStore().getProduct(PRODUCT_SLUG);
-    })();
+    const read = readProduct(PRODUCT_SLUG);
     read.catch(() => {}); // a late failure after the timeout must not become unhandled
     const row = await Promise.race([
       read,
@@ -56,7 +62,6 @@ export const loadProduct = cache(async (): Promise<Product> => {
         timer = setTimeout(() => reject(new Error("product read timed out")), LOAD_TIMEOUT_MS);
       }),
     ]);
-    if (!row) throw new Error("product row not found");
     return row;
   } catch (err) {
     if (process.env.NEXT_PHASE === "phase-production-build") return FALLBACK_PRODUCT;

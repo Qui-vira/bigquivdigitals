@@ -17,7 +17,9 @@ export default async function ArticlesPage() {
   const { articles, source } = await listArticles();
 
   if (source === "none") {
-    console.error("[articles] Neon read failed — the list is empty because of an outage");
+    // Throwing keeps the last good list up. Only a build has no earlier page to keep.
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw new Error("[articles] Neon read failed: an outage, not an empty list");
+    console.error("[articles] Neon read failed during the build: the list is empty until the database answers");
   }
 
   return <ArticlesClient articles={articles} />;

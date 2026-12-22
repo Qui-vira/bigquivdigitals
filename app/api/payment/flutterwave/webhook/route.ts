@@ -4,11 +4,16 @@ import { sendPurchaseConfirmation } from "@/lib/send-purchase-email";
 import { assertPaidEnough, routeTxRef } from "@/lib/course-prices";
 import { dispatchCompanionFlutterwave } from "@/lib/companion/webhook-dispatch";
 import { confirmClassPayment, getClassDeps } from "@/lib/class-payments";
+import { alertPaidNotRecorded, paidCharge, type PaidCharge } from "@/lib/payment-alerts";
+import { refreshStored, TAGS } from "@/lib/db-cache";
 import { createNeonPeacewayStore, recordPeacewayTx, type FlwTx } from "@/lib/peaceway-payments";
 
 const COURSE_SLUG = "ai-content-mastery";
 
 export async function POST(req: NextRequest) {
+  // Set once a real, successful charge for this site is in hand. If anything after
+  // that throws, the owner is told: the money has already moved.
+  let charge: PaidCharge | null = null;
   try {
     // Flutterwave verifies webhooks via a secret hash header, not HMAC
     const signature = req.headers.get("verif-hash");
@@ -52,6 +57,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true, recorded: false });
     }
 
+    if (eventType === "charge.completed" && data.status === "successful" && route.kind !== "unknown") {
+      charge = paidCharge(data);
+    }
+
     // Peaceway guard: PW- payments are pharmacy orders. Recorded in peaceway_payments (only
     // when successful, NGN and a valid Peaceway tx_ref) and nothing else: no seat, no email.
     if (route.kind === "peaceway") {
@@ -76,6 +85,7 @@ export async function POST(req: NextRequest) {
         chargedAt: data.created_at,
         source: "webhook",
       });
+      if (result.ok && result.created) refreshStored(TAGS.classSeats);
       return NextResponse.json({ received: true, recorded: result.ok });
     }
 
@@ -116,7 +126,7 @@ export async function POST(req: NextRequest) {
 
       // Record purchase (ignore conflict if already exists)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase.from("course_purchases") as any).upsert(
+      const saved = await (supabase.from("course_purchases") as any).upsert(
         {
           email,
           first_name: customerName.split(" ")[0] || null,
@@ -129,6 +139,9 @@ export async function POST(req: NextRequest) {
         },
         { onConflict: "email,course_slug" }
       );
+      // pg-client returns its error instead of throwing. Unchecked, a dead database
+      // still sent the buyer a confirmation for a seat that was never written.
+      if (saved.error) throw new Error(saved.error.message);
 
       // Add buyer to email list (prospects)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -157,6 +170,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (err) {
     console.error("[Flutterwave] Webhook error:", err);
+    if (charge) await alertPaidNotRecorded(charge, err);
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }
 }

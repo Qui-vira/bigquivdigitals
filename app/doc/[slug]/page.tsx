@@ -50,7 +50,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { article } = await loadArticle(slug);
+  const { article, source } = await loadArticle(slug);
+  if (source === "none") throw new Error(`[doc] read of "${slug}" failed: an outage, not a missing article`);
   if (!article) return { title: `Article not found | ${SITE_NAME}` };
 
   const { titleHtml, bodyHtml } = splitTitle(mdToHtml(article.content));
@@ -111,10 +112,10 @@ export default async function DocPage({
   // 404s, a failed read does not.
   const { article, source } = await loadArticle(slug);
 
+  // An outage throws: Next then keeps serving the last good page. Calling notFound()
+  // here replaced every guide with "Article not found" from 16 to 22 Dec 2026.
+  if (source === "none") throw new Error(`[doc] read of "${slug}" failed: an outage, not a missing article`);
   if (!article) notFound();
-  if (source === "none") {
-    console.error(`[doc] read of "${slug}" failed — this is an outage, not a missing article`);
-  }
 
   // Lift the leading title out of the body. If an article ever starts without
   // one, its stored title stands in so the page still has a single h1.
