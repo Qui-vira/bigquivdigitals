@@ -147,6 +147,7 @@ Neon's free plan ran out on 29 Nov and 16 Dec 2026: visits kept the database awa
 counts, the articles and the Companion product row now go through `lib/db-cache.ts`.
 
 - **After editing `cta_documents` or a price row directly in Neon, run `node scripts/refresh-content.mjs`.**
+- **Then run `node scripts/save-articles.mjs` and commit `lib/articles-saved.json`** (28 Dec 2026). When Neon is down, /doc, /articles and the sitemap use those saved copies; a guide missing from the file goes down with the database.
   Otherwise the site shows the old version for up to 6 hours, and a redeploy does not clear it.
   A brand new slug needs no refresh.
 - A public page must never query Neon outside `storedRead`, and a stored read must THROW on failure.

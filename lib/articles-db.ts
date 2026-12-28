@@ -1,5 +1,6 @@
 import { storedRead, TAGS } from "./db-cache";
 import { neon } from "@neondatabase/serverless";
+import savedArticles from "./articles-saved.json";
 
 /**
  * Articles for /articles, /doc/[slug] and the sitemap. Neon only.
@@ -34,6 +35,15 @@ import { neon } from "@neondatabase/serverless";
  * and reported through `source`, so a caller can tell "nothing published" apart
  * from "could not reach the database". Keep that property in any rewrite.
  *
+ * ── SAVED COPIES (28 Dec 2026) ──────────────────────────────────────────────
+ *
+ * Neon's monthly allowance ran out on 29 Nov and again on 16 Dec 2026, and every
+ * guide went down with it. `articles-saved.json` holds a copy of every open guide.
+ * Neon is still asked first; the copy is used only when that read FAILS, is logged,
+ * and is reported as source "saved". A slug missing from the file stays "none".
+ * 🛑 Run `node scripts/save-articles.mjs` and commit the file after adding or editing
+ * a guide, or it goes down in the next outage. Gated rows are never saved there.
+ *
  * ⚠ `access_code` IS DELIBERATELY NOT SELECTED. `getArticle` used `select("*")`,
  * which pulled that column into a page component for all 25 articles even though
  * nothing renders it. Flagged in the 2026-09-12 security audit. Ask for columns
@@ -64,13 +74,30 @@ export type Article = ArticleSummary & {
 };
 
 /**
- * Where the data came from. `none` means the read failed.
+ * Where the data came from. `saved` means the read failed and the copy in this repo
+ * was used. `none` means the read failed and there is no copy.
  *
  * `"mirror"` is kept as the success value rather than renamed to `"neon"` so
  * the two call sites that branch on it keep compiling and keep meaning the same
- * thing: you got articles. Only `"none"` signals trouble.
+ * thing: you got articles. Only `"none"` leaves the visitor with nothing.
  */
-export type Source = "mirror" | "none";
+export type Source = "mirror" | "saved" | "none";
+
+type SavedArticle = Omit<Article, "gated">;
+const SAVED = savedArticles as SavedArticle[];
+
+function savedList(): { articles: ArticleSummary[]; source: Source } {
+  if (!SAVED.length) return { articles: [], source: "none" };
+  const articles = SAVED.map(({ slug, title, cta_keyword, video_title, views, created_at }) => ({
+    slug, title, cta_keyword, video_title, views, created_at,
+  }));
+  return { articles, source: "saved" };
+}
+
+function savedOne(slug: string): { article: Article | null; source: Source } {
+  const row = SAVED.find((a) => a.slug === slug);
+  return row ? { article: { ...row, gated: false }, source: "saved" } : { article: null, source: "none" };
+}
 
 const readList = storedRead("articles-list", TAGS.articles, async (): Promise<ArticleSummary[]> => {
   const rows = await sql!`
@@ -102,16 +129,16 @@ export async function listArticles(): Promise<{
   source: Source;
 }> {
   if (!sql) {
-    console.error("[articles] DATABASE_URL is not set. Serving nothing.");
-    return { articles: [], source: "none" };
+    console.error("[articles] DATABASE_URL is not set. Serving the saved copies.");
+    return savedList();
   }
 
   try {
     return { articles: await readList(), source: "mirror" };
   } catch (e) {
     // Logged, never swallowed into an empty list. See the note above.
-    console.error("[articles] NEON LIST FAILED:", e);
-    return { articles: [], source: "none" };
+    console.error("[articles] NEON LIST FAILED, serving the saved copies:", e);
+    return savedList();
   }
 }
 
@@ -119,8 +146,8 @@ export async function getArticle(
   slug: string
 ): Promise<{ article: Article | null; source: Source }> {
   if (!sql) {
-    console.error("[articles] DATABASE_URL is not set.");
-    return { article: null, source: "none" };
+    console.error("[articles] DATABASE_URL is not set. Serving the saved copy.");
+    return savedOne(slug);
   }
 
   try {
@@ -129,8 +156,8 @@ export async function getArticle(
     // A clean miss is a real answer: the caller 404s. Only a failed query is a
     // failure, and that is the one case that must not look like "no such slug".
     if (e instanceof NoSuchArticle) return { article: null, source: "mirror" };
-    console.error(`[articles] NEON READ FAILED for "${slug}":`, e);
-    return { article: null, source: "none" };
+    console.error(`[articles] NEON READ FAILED for "${slug}", serving the saved copy if there is one:`, e);
+    return savedOne(slug);
   }
 }
 
