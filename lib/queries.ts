@@ -3,6 +3,18 @@ import { eq, asc } from "drizzle-orm";
 
 import * as s from "./schema";
 
+/** Turso sometimes drops a connection (ECONNRESET). Try the read again before the page fails. */
+async function retryRead<T>(read: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await read();
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 150 * attempt));
+    }
+  }
+}
+
 // ─── Settings ───
 export async function getSettings() {
 
@@ -12,14 +24,14 @@ export async function getSettings() {
 
 export async function getSetting(key: string) {
 
-  const [row] = await db.select().from(s.settings).where(eq(s.settings.key, key));
+  const [row] = await retryRead(() => db.select().from(s.settings).where(eq(s.settings.key, key)));
   return row?.value ?? "";
 }
 
 // ─── Social links ───
 export async function getSocialLinks() {
 
-  return db.select().from(s.socialLinks).orderBy(asc(s.socialLinks.sortOrder));
+  return retryRead(() => db.select().from(s.socialLinks).orderBy(asc(s.socialLinks.sortOrder)));
 }
 
 // ─── Stats ───
