@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { PaymentModal } from "@/components/PaymentModal";
 import { Arrow } from "@/components/v3/Arrow";
@@ -58,14 +59,29 @@ export function ClassesClient({
   combo,
   coaching,
   cohortLabel,
+  opensLabel = null,
 }: {
   cards: ClassCard[];
   combo: ComboCard;
   coaching: CoachingRow[];
   cohortLabel: string;
+  /** Set while the class doors are closed: the day they open. The buttons then go to the waitlist. */
+  opensLabel?: string | null;
 }) {
   const [checkout, setCheckout] = useState<Checkout | null>(null);
   const pay = (product: ClassProduct, amount: number) => setCheckout({ name: product.name, amount, refPrefix: product.refPrefix });
+
+  const buyButton = (product: ClassProduct, amount: number) =>
+    opensLabel ? (
+      <Link href="/waitlist?src=classes" className="v3-btn v3-btn--lg">
+        Join the waitlist <Arrow />
+      </Link>
+    ) : (
+      <button type="button" className="v3-btn v3-btn--lg" onClick={() => pay(product, amount)}>
+        Pay {ngn(amount)} <Arrow />
+      </button>
+    );
+  const startLine = opensLabel ? `Seats open ${opensLabel}. Starts ${cohortLabel}` : `Starts ${cohortLabel}`;
 
   return (
     <div className="v3 v3-course v3-cls">
@@ -77,7 +93,7 @@ export function ClassesClient({
             Seven AI classes. <span className="mark">Pick the one you need.</span>
           </h1>
           <p className="v3-lede">
-            Every class starts on {cohortLabel}. The first 10 seats in each class cost less, and the price goes up once
+            {opensLabel ? `Seats open on ${opensLabel}, and the waitlist hears first. ` : ""}Every class starts on {cohortLabel}. The first 10 seats in each class cost less, and the price goes up once
             they are taken. Lesson 1 of every class is prompting, written for that class. Each class runs for 2 weeks
             with live calls, and access is for life: once you buy a class, it is yours.
           </p>
@@ -140,10 +156,8 @@ export function ClassesClient({
 
                 <div className="v3-cls-card__buy">
                   <PriceTag price={c.price} />
-                  <p className="v3-cls-card__start">Starts {cohortLabel}</p>
-                  <button type="button" className="v3-btn v3-btn--lg" onClick={() => pay(c.product, c.price.amount)}>
-                    Pay {ngn(c.price.amount)} <Arrow />
-                  </button>
+                  <p className="v3-cls-card__start">{startLine}</p>
+                  {buyButton(c.product, c.price.amount)}
                 </div>
               </li>
             ))}
@@ -167,10 +181,8 @@ export function ClassesClient({
             <p className="v3-cls-combo__sum">
               {ngn(combo.standardSum)} if you buy all seven one by one at the standard price.
             </p>
-            <p className="v3-cls-card__start">Starts {cohortLabel}</p>
-            <button type="button" className="v3-btn v3-btn--lg" onClick={() => pay(combo.product, combo.price.amount)}>
-              Pay {ngn(combo.price.amount)} <Arrow />
-            </button>
+            <p className="v3-cls-card__start">{startLine}</p>
+            {buyButton(combo.product, combo.price.amount)}
           </div>
         </div>
       </section>

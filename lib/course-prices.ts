@@ -54,6 +54,18 @@ export const CLASS_COHORT = {
 } as const;
 
 /**
+ * When the class buttons start taking payment (owner, 30 Dec 2026: a 30-day waitlist first, then the
+ * doors open on Wednesday 3 February, midnight in Lagos). Before this instant the classes and the
+ * combo show "Join the waitlist"; coaching is sold any day. It flips by itself, no deploy needed.
+ * Only the buttons change: a payment that still arrives early is honoured by the payment routes.
+ */
+export const CLASS_DOORS = { opensAt: "2027-02-03T00:00:00+01:00", opensLabel: "Wednesday 3 February" } as const;
+
+export function classDoorsOpen(now: Date = new Date()): boolean {
+  return now.getTime() >= Date.parse(CLASS_DOORS.opensAt);
+}
+
+/**
  * Race window for the early-bird price. Two buyers can open checkout while
  * seat 9 is the last one taken; both see the early price and both pay it. The
  * second one then confirms as seat 11. Rejecting them would take their money

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ClassesClient, type ClassCard, type CoachingRow } from "@/components/v3/pages/ClassesClient";
-import { CLASS_COHORT, CLASS_PRODUCTS, COMBO, classPriceNow } from "@/lib/course-prices";
+import { CLASS_COHORT, CLASS_DOORS, CLASS_PRODUCTS, COMBO, classDoorsOpen, classPriceNow } from "@/lib/course-prices";
 import { NICHE_CONTENT, COMBO_CONTENT } from "@/lib/classes";
 import { classSql, cohortSeatCounts } from "@/lib/class-payments";
 import { storedRead, TAGS } from "@/lib/db-cache";
@@ -51,7 +51,9 @@ async function seatCounts(): Promise<Record<string, number> | null> {
 }
 
 export default async function ClassesPage() {
-  const counts = await seatCounts();
+  const open = classDoorsOpen();
+  // Before the doors open no seat can be sold, so an unreadable count means 0, not "unknown".
+  const counts = (await seatCounts()) ?? (open ? null : {});
   const byNiche = new Map(CLASS_PRODUCTS.map((p) => [p.slug, p]));
 
   const cards: ClassCard[] = NICHE_CONTENT.map((c) => {
@@ -81,5 +83,5 @@ export default async function ClassesPage() {
     };
   });
 
-  return <ClassesClient cards={cards} combo={comboCard} coaching={coaching} cohortLabel={CLASS_COHORT.startsLabel} />;
+  return <ClassesClient cards={cards} combo={comboCard} coaching={coaching} cohortLabel={CLASS_COHORT.startsLabel} opensLabel={open ? null : CLASS_DOORS.opensLabel} />;
 }

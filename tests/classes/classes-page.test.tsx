@@ -9,10 +9,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ClassesClient, type ClassCard } from "../../components/v3/pages/ClassesClient";
-import { CLASS_PRODUCTS, classPriceNow, classProduct } from "../../lib/course-prices";
+import { CLASS_PRODUCTS, classDoorsOpen, classPriceNow, classProduct } from "../../lib/course-prices";
 import { NICHE_CONTENT } from "../../lib/classes";
 
-function render(counts: Record<string, number> | null) {
+function render(counts: Record<string, number> | null, opensLabel: string | null = null) {
   const cards: ClassCard[] = NICHE_CONTENT.map((c) => ({
     product: classProduct(c.slug)!,
     content: c,
@@ -26,6 +26,7 @@ function render(counts: Record<string, number> | null) {
       combo={{ product: combo, line: "x", price: classPriceNow(combo.slug, counts ? (counts[combo.slug] ?? 0) : null), standardSum: 380000, names: [] }}
       coaching={[{ niche: "AI Agents", options: CLASS_PRODUCTS.filter((p) => p.slug.startsWith("coaching-agents")).map((p) => ({ product: p, amount: classPriceNow(p.slug, null).amount })) }]}
       cohortLabel="Monday 8 February 2027"
+      opensLabel={opensLabel}
     />,
   ).replace(/<!-- -->/g, "");
 }
@@ -61,6 +62,20 @@ test("count unknown: the standard price and no seat count", () => {
   assert.ok(c.includes("Pay ₦55,000"));
   assert.ok(!c.includes("early seats left"));
   assert.ok(html.includes("Pay ₦280,000"));
+});
+
+test("doors closed: classes and the combo go to the waitlist, coaching still sells", () => {
+  const html = render({}, "Wednesday 3 February");
+  assert.ok(!html.includes("Pay ₦"));
+  assert.equal(html.split('href="/waitlist?src=classes"').length - 1, 8);
+  assert.ok(html.includes("Seats open Wednesday 3 February"));
+  assert.ok(html.includes("2 weeks · ₦290,000"));
+  assert.ok(!render({}).includes("/waitlist"));
+});
+
+test("the doors open at midnight in Lagos on Wednesday 3 February", () => {
+  assert.equal(classDoorsOpen(new Date("2027-02-02T22:59:59Z")), false);
+  assert.equal(classDoorsOpen(new Date("2027-02-02T23:00:00Z")), true);
 });
 
 test("coaching buttons, the cohort date, the class rules, light sections only, no em dashes", () => {
