@@ -44,7 +44,7 @@ type State = "idle" | "sending" | "done" | "error";
  * letters, digits and hyphens, 24 characters max. Anything else is dropped and the
  * signup still saves — a lost tag is a nuisance, a lost signup is not.
  */
-function channelTag(): string {
+export function channelTag(): string {
   if (typeof window === "undefined") return "";
   try {
     const raw = new URLSearchParams(window.location.search).get("src") ?? "";

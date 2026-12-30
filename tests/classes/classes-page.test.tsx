@@ -25,7 +25,7 @@ function render(counts: Record<string, number> | null) {
       cards={cards}
       combo={{ product: combo, line: "x", price: classPriceNow(combo.slug, counts ? (counts[combo.slug] ?? 0) : null), standardSum: 380000, names: [] }}
       coaching={[{ niche: "AI Agents", options: CLASS_PRODUCTS.filter((p) => p.slug.startsWith("coaching-agents")).map((p) => ({ product: p, amount: classPriceNow(p.slug, null).amount })) }]}
-      cohortLabel="Monday 4 January 2027"
+      cohortLabel="Monday 8 February 2027"
     />,
   ).replace(/<!-- -->/g, "");
 }
@@ -66,7 +66,7 @@ test("count unknown: the standard price and no seat count", () => {
 test("coaching buttons, the cohort date, the class rules, light sections only, no em dashes", () => {
   const html = render({});
   assert.ok(html.includes("2 weeks · ₦290,000") && html.includes("3 weeks · ₦430,000"));
-  assert.ok(html.includes("Starts Monday 4 January 2027"));
+  assert.ok(html.includes("Starts Monday 8 February 2027"));
   assert.ok(card(html, "ai-trading").includes("No financial advice and no profit claims."));
   assert.ok(card(html, "ai-web3-defi").includes("No financial advice and no profit claims."));
   assert.ok(!html.includes("v3-section--navy"), "light only");
@@ -119,7 +119,7 @@ test("My purchases view: a buyer with only class seats sees them, with no downlo
     assert.deepEqual(asked, ["ada@example.com"]);
     assert.ok(html.includes("AI Agents coaching, 3 weeks") && html.includes("N430,000") && html.includes("CO3-AGENT-1"));
     assert.ok(html.includes("We contact you within 24 hours of payment to book your sessions."));
-    assert.ok(html.includes("AI Video Editing") && html.includes("Seat confirmed") && html.includes("Monday 4 January 2027"));
+    assert.ok(html.includes("AI Video Editing") && html.includes("Seat confirmed") && html.includes("Monday 8 February 2027"));
     assert.ok(html.includes("AI Mastery") && html.includes("1 May 2026"));
     assert.ok(!html.includes("We found no orders"));
     assert.ok(!html.includes("/api/companion/purchases/download"), "nothing to download for a class");

@@ -61,7 +61,9 @@ function segmentFor(source: string): string {
 export async function addToWaitlistSegment(
   email: string,
   firstName?: string,
-  source = "homepage"
+  source = "homepage",
+  /** Contact properties to store. Keys must already exist in Resend. */
+  properties?: Record<string, string>
 ): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const segmentId = segmentFor(source);
@@ -87,6 +89,7 @@ export async function addToWaitlistSegment(
       firstName,
       unsubscribed: false,
       segments: [{ id: segmentId }],
+      ...(properties && Object.keys(properties).length ? { properties } : {}),
     });
 
     if (error) {

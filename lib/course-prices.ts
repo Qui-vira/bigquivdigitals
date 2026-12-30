@@ -43,11 +43,13 @@ export type CoursePrice = {
  * update `startsOn`; the early-bird count starts again from zero.
  *
  * Owner, 25 Nov 2026: the first cohort of every niche starts Monday 4 January 2027.
+ * Owner, 30 Dec 2026: moved to Monday 8 February 2027, after a 30-day waitlist. No seat had been
+ * sold (Flutterwave: 0 transactions), so `salesOpenFrom` stays and the seat count is unaffected.
  */
 export const CLASS_COHORT = {
-  id: "2027-01",
-  startsOn: "2027-01-04",
-  startsLabel: "Monday 4 January 2027",
+  id: "2027-02",
+  startsOn: "2027-02-08",
+  startsLabel: "Monday 8 February 2027",
   salesOpenFrom: "2026-11-25T00:00:00Z",
 } as const;
 

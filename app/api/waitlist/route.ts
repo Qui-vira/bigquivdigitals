@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getNeonAdmin } from "@/lib/neon";
 import { addToWaitlistSegment } from "@/lib/resend-contacts";
+import { readChoices } from "@/lib/waitlist-choices";
 
 /**
  * The Great Work waitlist capture.
@@ -33,7 +34,7 @@ import { addToWaitlistSegment } from "@/lib/resend-contacts";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: NextRequest) {
-  let body: { email?: unknown; source?: unknown };
+  let body: { email?: unknown; source?: unknown; wants?: unknown; skill?: unknown; whatsapp?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
   }
 
   const email = typeof body.email === "string" ? body.email.trim() : "";
-  const source = typeof body.source === "string" ? body.source.slice(0, 40) : "homepage";
+  const base = typeof body.source === "string" ? body.source.slice(0, 40) : "homepage";
 
   if (!email || !EMAIL.test(email) || email.length > 254) {
     return NextResponse.json(
@@ -49,6 +50,16 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  // What they ticked on /waitlist (owner, 30 Dec 2026: one list, different intentions). Forms that
+  // send no choices behave exactly as before. The choices go to Resend as contact properties, and
+  // on the end of `source` too, so the database row still says what the person came for.
+  const choices = readChoices(body);
+  if (!choices.ok) return NextResponse.json({ error: choices.error }, { status: 400 });
+  const source = choices.wants ? `${base}|${choices.wants}` : base;
+  const properties: Record<string, string> = {};
+  if (choices.wants) properties.waitlist_wants = choices.wants;
+  if (choices.whatsapp) properties.waitlist_whatsapp = choices.whatsapp;
 
   const clean = email.toLowerCase();
 
@@ -59,7 +70,7 @@ export async function POST(req: NextRequest) {
   //     AI Mastery list, everything else to The Great Work's. Two courses are
   //     sold through this one route, and a Great Work subscriber must never get
   //     an AI Mastery broadcast just because both forms post here.
-  const inResend = await addToWaitlistSegment(clean, undefined, source);
+  const inResend = await addToWaitlistSegment(clean, undefined, source, properties);
 
   // 2 · Supabase, best-effort. Cannot fail the request on its own.
   //     Service-role, not anon: course_waitlist has RLS enabled with no

@@ -203,14 +203,14 @@ export function ProductHero({ calendlyUrl }: { calendlyUrl: string }) {
           </h1>
           <div className="v3-intro__row" data-intro-rest>
             <div className="v3-intro__actions">
-              <Link href="/greatwork-waitlist" className="v3-btn v3-btn--lg">
+              <Link href="/waitlist" className="v3-btn v3-btn--lg">
                 Join the waitlist <Arrow />
               </Link>
               <a href={calendlyUrl} className="v3-link">
                 Hire me
               </a>
             </div>
-            <p className="v3-intro__note">The Great Work opens soon. The list goes first.</p>
+            <p className="v3-intro__note">Learn with me, or hire me. The list hears first.</p>
             <span className="v3-intro__cue" aria-hidden="true">
               <i />
               Scroll
@@ -247,7 +247,7 @@ export function ProductHero({ calendlyUrl }: { calendlyUrl: string }) {
         </p>
 
         <div className="v3-endcta">
-          <Link href="/greatwork-waitlist" className="v3-btn" tabIndex={-1}>
+          <Link href="/waitlist" className="v3-btn" tabIndex={-1}>
             Join the waitlist <Arrow />
           </Link>
           <a href={calendlyUrl} className="v3-link" tabIndex={-1}>

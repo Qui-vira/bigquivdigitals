@@ -363,7 +363,7 @@ export function HomeClient({ calendlyUrl, proofStats, testimonials }: HomeClient
               The Great Work is the loop this page is built on: learn, build, show, sell, turned into something you can
               repeat. It opens soon, and the list hears first.
             </p>
-            <Link href="/greatwork-waitlist" className="v3-btn v3-btn--lg" data-flood>
+            <Link href="/waitlist" className="v3-btn v3-btn--lg" data-flood>
               Join the waitlist <Arrow />
             </Link>
             <div className="v3-home__close-alt">

@@ -37,12 +37,17 @@ const nextConfig: NextConfig = {
   // "waitlist" and a silent redirect puts half the arrivals in the wrong room.
   // /waitlist is now a real chooser page (app/waitlist/page.tsx) naming both.
   // Old links in bios and DMs keep resolving — they just get the choice now.
+  //
+  // Owner, 30 Dec 2026: ONE waitlist for everything. /waitlist is the form, and both older paths go
+  // there. 307, not 308, so they can be pointed elsewhere later. The ?src= tag carries over.
   async redirects() {
     return [
       { source: "/pricing", destination: "/services", permanent: true },
       // Owner, 25 Nov 2026: the AI classes are sold per niche at /classes; the old single-class page sends people
       // there. 307, not 308, so the old page can come back without browsers holding a cached redirect.
       { source: "/aimastery", destination: "/classes", permanent: false },
+      { source: "/aimastery-waitlist", destination: "/waitlist", permanent: false },
+      { source: "/greatwork-waitlist", destination: "/waitlist", permanent: false },
       // Common typo of the buyers' purchases page.
       { source: "/my-purchase", destination: "/my-purchases", permanent: true },
       // /okx is the bio link for the 60-day challenge. It is spoken aloud in

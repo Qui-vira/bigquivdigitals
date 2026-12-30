@@ -56,8 +56,8 @@ test("every approved price is the server's price, naira only", () => {
   // The AI class is untouched.
   assert.deepEqual(COURSE_PRICES["ai-content-mastery"], { minimums: { NGN: 27000, USD: 18 } });
   assert.equal(CLASS_PRODUCTS.length, 7 + 1 + 14);
-  assert.equal(CLASS_COHORT.startsOn, "2027-01-04");
-  assert.equal(new Date(`${CLASS_COHORT.startsOn}T12:00:00Z`).getUTCDay(), 1, "4 January 2027 is a Monday");
+  assert.equal(CLASS_COHORT.startsOn, "2027-02-08");
+  assert.equal(new Date(`${CLASS_COHORT.startsOn}T12:00:00Z`).getUTCDay(), 1, "8 February 2027 is a Monday");
 });
 
 test("tx_ref prefixes: unique, none a prefix of another, none collides with QV-, TEC- or QBOT-", () => {
@@ -133,7 +133,7 @@ test("the page price: early with seats left, standard when full or when the coun
 
 test("buyer emails: cohort line for a class, 24 hours for coaching, no em dashes", () => {
   const niche = renderClassConfirmation({ product: classProduct("ai-trading")!, name: "Ada Obi", amount: 35000, currency: "NGN", txRef: "CLS-TRADE-1" });
-  assert.ok(niche.text.includes("Your seat in the cohort starting Monday 4 January 2027 is confirmed"));
+  assert.ok(niche.text.includes("Your seat in the cohort starting Monday 8 February 2027 is confirmed"));
   assert.ok(niche.text.includes("link to the class Telegram group"));
   assert.ok(niche.text.includes("₦35,000") && niche.text.includes("AI for Trading") && niche.text.includes("Hey Ada,"));
   const coach = renderClassConfirmation({ product: classProduct("coaching-coding-2w")!, name: "", amount: 275000, currency: "NGN", txRef: "CO2-CODE-1" });
@@ -273,7 +273,7 @@ test("a niche at the early price with seats left: one seat, one email, one owner
   assert.deepEqual(count.params, ["ai-video-editing", CLASS_COHORT.salesOpenFrom, "buyer@example.com", 9]);
   assert.equal(fake.sent.length, 1);
   assert.equal(fake.sent[0].to, "buyer@example.com");
-  assert.ok(fake.sent[0].text.includes("Monday 4 January 2027"));
+  assert.ok(fake.sent[0].text.includes("Monday 8 February 2027"));
   assert.equal(fake.alerts.length, 1);
   assert.match(fake.alerts[0].subject, /New sale: AI Video Editing/);
   assert.ok(fake.alerts[0].text.includes("Seat 4"));
@@ -376,7 +376,7 @@ test("My purchases: course seats are listed with their name and what happens nex
   assert.ok(v.ok);
   assert.deepEqual(asked, ["buyer@example.com"]);
   assert.equal(v.ok && v.classes[0].productName, "AI Mastery Combo (all 7 niches)");
-  assert.match((v.ok && v.classes[0].next) || "", /Monday 4 January 2027/);
+  assert.match((v.ok && v.classes[0].next) || "", /Monday 8 February 2027/);
 });
 
 test("My purchases: a buyer who holds only a class seat still gets the sign-in link; nobody else does", async () => {

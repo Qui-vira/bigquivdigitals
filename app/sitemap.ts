@@ -52,8 +52,8 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: Me
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/articles", priority: 0.7, changeFrequency: "weekly" },
   { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
-  { path: "/greatwork-waitlist", priority: 0.8, changeFrequency: "weekly" },
-  { path: "/aimastery-waitlist", priority: 0.8, changeFrequency: "weekly" },
+  // /waitlist: the one waitlist (owner, 30 Dec 2026). The two older waitlist paths redirect here.
+  { path: "/waitlist", priority: 0.9, changeFrequency: "weekly" },
   { path: "/newsletter", priority: 0.8, changeFrequency: "weekly" },
   // /ugc: LISTED, but kept out of the nav. Linked from bios and pitches (owner, 2026-10-04).
   { path: "/ugc", priority: 0.7, changeFrequency: "monthly" },

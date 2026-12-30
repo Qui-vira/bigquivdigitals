@@ -34,6 +34,12 @@ const SECTIONS: readonly LegalSection[] = [
     ],
   },
   {
+    heading: "What we store when you join the waitlist",
+    paragraphs: [
+      "We store your email address, what you ticked, the skill you chose, your WhatsApp number if you gave one, and the source tag from the link you came from. We use them to send you the Sunday email, to tell you when something opens, and to reply about what you asked for. Resend stores the list and sends the emails, and Neon holds a copy of your email address, your choices and the source tag. You can leave whenever you want.",
+    ],
+  },
+  {
     heading: "Sign-in link for My purchases",
     paragraphs: [
       "If you ask for a sign-in link on My purchases, we use your email only to send you that link. The link expires after 30 minutes.",

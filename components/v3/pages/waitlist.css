@@ -102,3 +102,26 @@
   .v3-door__detail { font-size: 0.8125rem; }
   .v3-choose__label { margin-top: 0.5rem; }
 }
+
+/* the one waitlist: /waitlist (app/waitlist/OneWaitlistClient.tsx) */
+.v3-one { min-height: 100svh; padding-top: calc(72px + clamp(2rem, 6vw, 5rem)); }
+.v3-one__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.v3-one__h { margin: 0; max-width: 12ch; font-size: clamp(2.6rem, 6vw, 5.6rem); color: var(--v3-bone); }
+.v3-one__p { margin: 1.5rem 0 0; max-width: 44ch; font-size: 1.125rem; line-height: 1.65; color: var(--v3-bone); }
+.v3-one__form { display: grid; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 14px; background: var(--v3-paper); color: var(--v3-ink); }
+.v3-one__form fieldset { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.v3-one__form legend { margin-bottom: 0.75rem; font-family: var(--v3-display); font-weight: 700; font-size: 1.25rem; color: var(--v3-navy); }
+.v3-one__tick { display: flex; align-items: center; gap: 0.75rem; min-height: 50px; padding: 0.6rem 0.9rem; border: 1px solid rgba(27, 36, 51, 0.28); border-radius: var(--v3-radius); cursor: pointer; }
+.v3-one__tick:has(input:checked) { border-color: var(--v3-navy); background: rgba(232, 163, 61, 0.2); }
+.v3-one__tick:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.55); }
+.v3-one__tick input { flex: none; width: 20px; height: 20px; accent-color: var(--v3-navy); }
+.v3-one__skill, .v3-one__field .v3-input { width: 100%; }
+.v3-one__skill { margin-top: 0.5rem; }
+.v3-one__field { display: grid; gap: 0.4rem; font-weight: 600; }
+.v3-one__btn { width: 100%; }
+.v3-one__form .v3-wl__msg { margin: 0; background: var(--v3-navy); color: var(--v3-bone); }
+.v3-one__note { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--v3-ink-2); }
+.v3-one__note a { text-decoration: underline; }
+.v3-one__next { margin-top: 2.25rem; }
+.v3-one__next p { margin: 0.5rem 0 1.25rem; max-width: 56ch; font-size: 1.0625rem; line-height: 1.65; color: var(--v3-ink-2); }
+@media (max-width: 860px) { .v3-one__grid { grid-template-columns: minmax(0, 1fr); } }

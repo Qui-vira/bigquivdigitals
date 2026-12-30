@@ -10,8 +10,7 @@ const pageLinks = [
   { href: "/theeditcompanion", label: "TheEditCompanion" },
   { href: "/contact", label: "Contact" },
   { href: "/my-purchases", label: "My purchases" },
-  { href: "/greatwork-waitlist", label: "The Great Work Waitlist" },
-  { href: "/aimastery-waitlist", label: "AI Mastery Waitlist" },
+  { href: "/waitlist", label: "Join the waitlist" },
   { href: "/newsletter", label: "Newsletter" },
 ];
 

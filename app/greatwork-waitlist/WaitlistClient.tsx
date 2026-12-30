@@ -273,7 +273,7 @@ function Unlocked({ roomUrl }: { roomUrl: string | null }) {
  * to post their Opportunity Map result in the room, which is impossible in a
  * locked group and would have read as broken the moment they tried.
  */
-function Room({ url }: { url: string }) {
+export function Room({ url }: { url: string }) {
   return (
     <div className="v3-wl-page__roombox">
       <h2 className="v3-h3">One more thing. Come into the room.</h2>
@@ -289,7 +289,7 @@ function Room({ url }: { url: string }) {
   );
 }
 
-function CopyBlock() {
+export function CopyBlock() {
   const [copied, setCopied] = useState(false);
 
   async function copy() {

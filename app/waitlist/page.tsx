@@ -1,115 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { FILMS } from "@/lib/films";
-import { Stage } from "@/components/v3/stage/Stage";
-import "@/components/v3/pages/course.css";
-import "@/components/v3/pages/waitlist.css";
+import { getSetting } from "@/lib/queries";
+import { CLASS_COHORT } from "@/lib/course-prices";
+import { OneWaitlistClient } from "./OneWaitlistClient";
 
 /**
- * /waitlist — the chooser.
+ * /waitlist: the ONE waitlist (owner, 30 Dec 2026).
  *
- * Until 2026-08-20 this path 308-redirected to /greatwork-waitlist ("it points
- * at The Great Work because that is what it always was"). The owner killed the
- * redirect the night the 60-day challenge launched: two courses share the word
- * "waitlist", and sending a bare /waitlist click silently to either one puts
- * half the arrivals in the wrong room. Now the path names the choice instead of
- * making it for them.
+ * It was a chooser between two lists. The owner's ruling: one waitlist, one positioning, and
+ * people tick what they came for. /aimastery-waitlist and /greatwork-waitlist redirect here
+ * (next.config.ts), and the ?src= tag on those links carries over.
  *
- * ⚠ The old redirect was permanent (308), and browsers cache those. Anyone who
- * clicked /waitlist before tonight may keep landing on /greatwork-waitlist
- * until their cache expires. Nothing to do about that; fresh clicks get this.
- *
- * V3 REBUILD 2026-10-19 (comp: Waitlist.dc.html). The two doors open the
- * navy stage, where the AI Mastery phone and The Great Work's book stand side
- * by side (scenes/book.ts, preset "pair"), turn toward each other, and take
- * turns stepping forward as the line about the two rooms lands. The doors
- * come back at the end of the stage. Copy unchanged.
+ * The old AI Mastery page promised the class free to the first 100. That offer closed here on
+ * 30 Dec 2026. Everyone already on that list (source `aimastery*`, without `aimastery-one`) keeps it.
  */
 export const metadata: Metadata = {
-  title: "Join a waitlist | BigQuiv Digitals",
+  title: "Join the waitlist | BigQuiv Digitals",
   description:
-    "Two courses, two waitlists. AI Mastery for building a paying skill with AI. The Great Work for turning the skill you have into income.",
+    "One list for everything. Learn a skill with me, get 1-on-1 help, or have me do it for your business. Tick what you want and you hear first.",
   alternates: { canonical: "/waitlist" },
-};
-
-const doors = [
-  {
-    href: "/aimastery-waitlist",
-    eyebrow: "AI Mastery",
-    promise: "Make ads, films and content with AI. No camera, no crew, no budget.",
-    detail:
-      "The 60-day challenge list. The first 100 on it get the class free.",
-  },
-  {
-    href: "/greatwork-waitlist",
-    eyebrow: "The Great Work",
-    promise: "You already have the skill. Nobody showed you where the money is.",
-    detail: "Seven weeks. One session a week. We build your thing together.",
-  },
-];
-
-/** The pair on the stage: the phone shows a poster only, nothing plays here. */
-const PAIR_PARAMS = {
-  preset: "pair",
-  cover: { title: "The Great Work", by: "Big Quiv" },
-  phone: {
-    label: "AI Mastery",
-    films: [{ img: FILMS.burgerking.img, title: FILMS.burgerking.title, runtime: FILMS.burgerking.runtime }],
+  openGraph: {
+    title: "Join the waitlist",
+    description: "Learn it with me, or let me do it for you. Tick what you want and you hear first.",
+    type: "website",
+    url: "/waitlist",
   },
 };
 
-function Doors({ className = "" }: { className?: string }) {
-  return (
-    <div className={`v3-doors ${className}`}>
-      {doors.map((door) => (
-        <Link key={door.href} href={door.href} className="v3-door" data-cursor="View" data-flood>
-          <h2 className="v3-door__t v3-display">{door.eyebrow}</h2>
-          <p className="v3-door__promise">{door.promise}</p>
-          <p className="v3-door__detail">{door.detail}</p>
-          <span className="v3-door__go">
-            Join this waitlist <span aria-hidden="true">&rarr;</span>
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-export default function WaitlistChooserPage() {
-  return (
-    <div className="v3 v3-course v3-wl-page v3-choose">
-      <Stage scene="book" params={PAIR_PARAMS} ground="navy" height={380} heightPhone={340} mark="PICK ONE" label="Join a waitlist">
-        <div className="v3-choose__intro">
-          <div className="v3-choose__top">
-            <h1 id="chooser-title" className="v3-choose__h v3-display" data-lift>
-              Pick the one you <span className="mark">came for.</span>
-            </h1>
-            <p className="v3-choose__p" data-intro-rest>
-              They are different rooms. One gives you a skill. The other turns the skill you already have into income.
-            </p>
-          </div>
-          <div className="v3-choose__bottom" data-intro-rest>
-            <p className="v3-hand v3-choose__hand" aria-hidden="true">
-              one or the other
-            </p>
-            <Doors />
-            <p className="v3-choose__label">Two courses, two lists</p>
-          </div>
-        </div>
-
-        <h2 className="v3-ghost" data-ghost="0.13,0.18,0.36,0.4" data-side="high">
-          They are different rooms.
-        </h2>
-        <h2 className="v3-ghost" data-ghost="0.42,0.47,0.6,0.64" data-side="right">
-          One gives you a skill.
-        </h2>
-        <h2 className="v3-ghost v3-choose__ghost" data-ghost="0.67,0.71,0.84,0.88" data-side="left">
-          The other turns the skill you already have into income.
-        </h2>
-        <div className="v3-endcta v3-choose__end" data-at="0.88,0.92,0.99,1">
-          <Doors className="v3-doors--end" />
-        </div>
-      </Stage>
-    </div>
-  );
+export default async function WaitlistPage() {
+  // A dropped settings read must never take the sign-up page down: the button falls back to /contact.
+  const calendlyUrl = (await getSetting("calendly_url").catch(() => "")) || "/contact";
+  const roomUrl = process.env.WHATSAPP_GROUP_URL?.trim() || null;
+  return <OneWaitlistClient startsLabel={CLASS_COHORT.startsLabel} calendlyUrl={calendlyUrl} roomUrl={roomUrl} />;
 }
