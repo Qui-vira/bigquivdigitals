@@ -77,7 +77,7 @@ export default function MotionPage() {
               </h3>
               <ul className={`v3-motion-grid v3-motion-grid--${g.items[0].aspect}`}>
                 {g.items.map((p) => (
-                  <li key={p.file}>
+                  <li key={p.file} id={p.file}>
                     <figure>
                       <MotionTile file={p.file} title={p.title} runtime={p.runtime} aspect={p.aspect} />
                       <figcaption>

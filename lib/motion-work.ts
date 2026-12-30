@@ -40,6 +40,12 @@
  *    first-ai-paid, deslop, peaceway-logo (all but peaceway-logo open on his face
  *    or are his talking head).
  *
+ *  - Blueprint (owner, 30 Dec 2026: "yes, add it to the motion page and put it live"):
+ *    ContentBrain/30-DAY-CONTENT-SYSTEM/videos/blueprint-concept-dec29/FINAL, the
+ *    WATERMARKED 1080p copy only. Never upload the clean 4K. Its sound is the
+ *    reference film's own track, and the credit to @monisburst stays. Share link:
+ *    /motion#blueprint.
+ *
  * ⚠ Claims: spec work for a brand that did not hire him says "Unofficial" in
  * `client`, as /portfolio does. Elyon DEX is a paid partnership: never state the
  * amount here. Peaceway is his father's pharmacy.
@@ -69,6 +75,19 @@ export const MOTION_GROUPS: MotionGroup[] = [
         line: "Product shots, a live map and kinetic type, every effect built in code.",
         runtime: "0:40",
         aspect: "vertical",
+      },
+    ],
+  },
+  {
+    name: "Product launch film",
+    items: [
+      {
+        file: "blueprint",
+        title: "Blueprint launch film",
+        client: "Unofficial concept, not commissioned by Blueprint.",
+        line: "One racing drone from idea to first flight, with a 3D drone built in code. Style modelled on a film by @monisburst.",
+        runtime: "0:36",
+        aspect: "wide",
       },
     ],
   },
